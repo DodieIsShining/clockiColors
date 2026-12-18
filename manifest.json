@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "ClockiShift Colors",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Personnalise les couleurs de ClockiShift.",
   "browser_specific_settings": {
     "gecko": {
@@ -29,6 +29,7 @@
   "background": {
     "scripts": [
       "colors.js",
+      "appearance.js",
       "storage.js",
       "background.js"
     ]
@@ -42,11 +43,15 @@
       "js": [
         "palettes.js",
         "colors.js",
+        "appearance.js",
         "storage.js",
         "content.js"
       ],
       "run_at": "document_start"
     }
+  ],
+  "web_accessible_resources": [
+    "fonts/*.woff2"
   ],
   "commands": {
     "toggle-colors": {

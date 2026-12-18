@@ -186,6 +186,12 @@ function setColor(name, value) {
   changed();
 }
 
+function setAppearance(key, value) {
+  rememberBeforeChange(`appearance-${key}`);
+  theme().appearance = { ...theme().appearance, [key]: value };
+  changed();
+}
+
 function resetColor(name) {
   rememberBeforeChange(`reset-${name}`);
   delete overrides()[name];
@@ -262,8 +268,31 @@ function refreshUnknown() {
   );
 }
 
+function refreshAppearance() {
+  const appearance = theme().appearance;
+  $("range-spacing").value = appearance.spacing;
+  $("value-spacing").textContent = describeScale(appearance.spacing, "compact", "aéré");
+  $("range-textSize").value = appearance.textSize;
+  $("value-textSize").textContent = describeScale(appearance.textSize, "plus petit", "plus grand");
+  $("select-font").value = appearance.font;
+  for (const key of Object.keys(DEFAULT_APPEARANCE))
+    $(`reset-${key}`).hidden = appearance[key] === DEFAULT_APPEARANCE[key];
+  const count = Object.keys(DEFAULT_APPEARANCE).filter(
+    (key) => appearance[key] !== DEFAULT_APPEARANCE[key],
+  ).length;
+  $("count-appearance").textContent = count > 0 ? `${count} modifié${count > 1 ? "s" : ""}` : "";
+}
+
+function describeScale(value, smaller, larger) {
+  const percent = `${Math.round(value * 100)} %`;
+  if (value < 1) return `${percent}, ${smaller}`;
+  if (value > 1) return `${percent}, ${larger}`;
+  return `${percent}, normal`;
+}
+
 function refresh() {
   refreshColors();
+  refreshAppearance();
   refreshThemes();
   refreshUnknown();
   for (const button of document.querySelectorAll(".mode"))
@@ -432,6 +461,101 @@ function buildRow(color, group) {
   return row;
 }
 
+function settingRow(key, label, search, control) {
+  const row = document.createElement("div");
+  row.className = "row setting";
+  row.dataset.search = searchText(label, "mise en page texte", search);
+
+  const head = document.createElement("div");
+  head.className = "setting-head";
+  const name = document.createElement("label");
+  name.className = "label";
+  name.textContent = label;
+  name.htmlFor = control.id;
+  const value = document.createElement("span");
+  value.className = "setting-value";
+  value.id = `value-${key}`;
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "reset";
+  reset.id = `reset-${key}`;
+  reset.textContent = "↺";
+  reset.title = "Revenir au réglage d'origine";
+  reset.setAttribute("aria-label", `Revenir au réglage d'origine : ${label}`);
+  reset.addEventListener("click", () => setAppearance(key, DEFAULT_APPEARANCE[key]));
+  head.append(name, value, reset);
+
+  row.append(head, control);
+  return row;
+}
+
+function scaleInput(key, { min, max, step }) {
+  const input = document.createElement("input");
+  input.type = "range";
+  input.className = "scale";
+  input.id = `range-${key}`;
+  Object.assign(input, { min, max, step });
+  input.addEventListener("input", () => setAppearance(key, Number(input.value)));
+  return input;
+}
+
+function buildAppearance() {
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Mise en page et texte";
+  const count = document.createElement("span");
+  count.className = "modified-count";
+  count.id = "count-appearance";
+  summary.appendChild(count);
+
+  const font = document.createElement("select");
+  font.id = "select-font";
+  font.className = "font-select";
+  font.append(...Object.entries(FONTS).map(([key, { label }]) => new Option(label, key)));
+  font.addEventListener("change", () => setAppearance("font", font.value));
+
+  details.append(
+    summary,
+    settingRow("spacing", "Espacement", "compact aere densite marges", scaleInput("spacing", SPACING)),
+    settingRow("textSize", "Taille du texte", "grand petit zoom lisibilite", scaleInput("textSize", TEXT_SIZE)),
+    settingRow("font", "Police", "font dyslexie lisibilite inter", font),
+  );
+  $("groups").appendChild(details);
+}
+
+function buildPresets() {
+  const blank = { name: "Thème vierge", description: "Les couleurs du site", light: {} };
+  $("presets").replaceChildren(
+    ...[blank, ...PRESETS].map((preset) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "preset";
+      button.title = preset.description;
+      const colors = resolveColors(cleanColors(preset.light), "light");
+      const swatches = document.createElement("span");
+      swatches.className = "swatches";
+      for (const name of ["background", "primary", "accent", "foreground"]) {
+        const swatch = document.createElement("span");
+        swatch.style.background = colors[name];
+        swatches.appendChild(swatch);
+      }
+      const label = document.createElement("span");
+      label.textContent = preset.name;
+      button.append(swatches, label);
+      button.addEventListener("click", () => {
+        toggleNewTheme(false);
+        addTheme(normalizeTheme({ ...preset, name: uniqueThemeName(preset.name), dark: {} }));
+      });
+      return button;
+    }),
+  );
+}
+
+function toggleNewTheme(open = $("new-theme").hidden) {
+  $("new-theme").hidden = !open;
+  $("theme-new").setAttribute("aria-expanded", String(open));
+}
+
 function buildGroups() {
   const container = $("groups");
   COLOR_GROUPS.forEach((group, index) => {
@@ -590,8 +714,12 @@ function flashLabel(button, text) {
 }
 
 function exportTheme() {
-  const { name, light, dark } = theme();
-  const text = JSON.stringify({ format: EXPORT_FORMAT, version: 1, name, light, dark }, null, 2);
+  const { name, light, dark, appearance } = theme();
+  const text = JSON.stringify(
+    { format: EXPORT_FORMAT, version: 1, name, light, dark, appearance },
+    null,
+    2,
+  );
   navigator.clipboard
     .writeText(text)
     .then(() => {
@@ -662,10 +790,11 @@ function listen() {
   });
   $("theme-name").addEventListener("blur", () => endRename(true));
   $("theme-duplicate").addEventListener("click", () => {
-    const { name, light, dark } = structuredClone(theme());
-    addTheme({ name: uniqueThemeName(`${name} (copie)`), light, dark });
+    const copy = structuredClone(theme());
+    addTheme({ ...copy, name: uniqueThemeName(`${copy.name} (copie)`) });
   });
   $("theme-delete").addEventListener("click", deleteTheme);
+  $("theme-new").addEventListener("click", () => toggleNewTheme());
 
   $("search").addEventListener("input", applySearch);
 
@@ -728,7 +857,9 @@ async function showShortcut() {
     $("switch").title = `Activer ou désactiver les couleurs personnalisées (${command.shortcut})`;
 }
 
+buildAppearance();
 buildGroups();
+buildPresets();
 Promise.all([
   loadState(),
   browser.storage.local.get([UNDO_KEY, UNKNOWN_KEY, IGNORED_KEY]),

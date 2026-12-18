@@ -1,7 +1,7 @@
 // Themes and settings live in storage.sync, so they follow the user's Firefox account.
 // Each theme is its own item to stay under the 8 KB per item limit of storage.sync.
 //   "settings"     { enabled, activeThemeId, themeOrder }
-//   "theme-<id>"   { name, light: { name: color }, dark: { name: color } }
+//   "theme-<id>"   { name, light: { name: color }, dark: { name: color }, appearance }
 // Version 1.3 kept a single set of colors in storage.local; it becomes the first theme.
 
 const SETTINGS_KEY = "settings";
@@ -15,6 +15,7 @@ function normalizeTheme(theme) {
     name: name || "Thème",
     light: cleanColors(theme?.light),
     dark: cleanColors(theme?.dark),
+    appearance: normalizeAppearance(theme?.appearance),
   };
 }
 

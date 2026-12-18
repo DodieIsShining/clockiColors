@@ -625,3 +625,105 @@ details[hidden],
 .error[hidden] {
   display: none;
 }
+
+/* --- New theme from a preset --- */
+
+.new-theme {
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-soft);
+}
+
+.new-theme[hidden] {
+  display: none;
+}
+
+.new-theme p {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset:hover {
+  border-color: var(--ink-soft);
+}
+
+.swatches {
+  display: flex;
+  flex: none;
+}
+
+.swatches span {
+  width: 10px;
+  height: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.swatches span:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.swatches span:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+/* --- Spacing, text size and font --- */
+
+.row.setting {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.setting-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setting-value {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.setting-head .reset[hidden] {
+  visibility: hidden;
+  display: inline-block;
+}
+
+.scale {
+  width: 100%;
+  margin: 0;
+  accent-color: #2b7fff;
+}
+
+.font-select {
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}

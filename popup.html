@@ -32,9 +32,15 @@
           aria-label="Nom du thème"
           hidden
         />
+        <button type="button" class="icon-button" id="theme-new" title="Nouveau thème" aria-label="Nouveau thème" aria-expanded="false" aria-controls="new-theme">＋</button>
         <button type="button" class="icon-button" id="theme-rename" title="Renommer le thème" aria-label="Renommer le thème">✎</button>
         <button type="button" class="icon-button" id="theme-duplicate" title="Dupliquer le thème" aria-label="Dupliquer le thème">⧉</button>
         <button type="button" class="icon-button" id="theme-delete" title="Supprimer le thème" aria-label="Supprimer le thème">🗑</button>
+      </div>
+
+      <div class="new-theme" id="new-theme" hidden>
+        <p>Nouveau thème à partir de :</p>
+        <div class="presets" id="presets"></div>
       </div>
 
       <div class="mode-row" role="group" aria-label="Mode du site">
@@ -95,6 +101,8 @@
 
     <script src="palettes.js"></script>
     <script src="colors.js"></script>
+    <script src="appearance.js"></script>
+    <script src="presets.js"></script>
     <script src="storage.js"></script>
     <script src="popup.js"></script>
   </body>

@@ -42,8 +42,9 @@ function declarations(entries) {
 function buildCss(theme) {
   const light = declarations(changedColors(theme.light, "light"));
   const dark = declarations(changedColors(theme.dark, "dark"));
-  if (!light && !dark) return "";
-  return `${LIGHT_SELECTOR} {\n${light}\n}\n${DARK_SELECTOR} {\n${dark}\n}`;
+  const colors = light || dark ? `${LIGHT_SELECTOR} {\n${light}\n}\n${DARK_SELECTOR} {\n${dark}\n}` : "";
+  const layout = appearanceCss(theme.appearance, (file) => browser.runtime.getURL(`fonts/${file}`));
+  return [colors, layout].filter(Boolean).join("\n");
 }
 
 // Very early in the page load even <html> may not exist yet: wait for it
