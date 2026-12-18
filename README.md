@@ -1,64 +1,60 @@
-# ClockiShift Colors
+<div align="center">
 
-Firefox extension that recolors ClockiShift.
+# 🎨 ClockiShift Colors
 
-## Files
+**Make ClockiShift look the way you like.**
 
-| File | Role |
+A Firefox extension that lets you pick every color of ClockiShift: the theme, the sites, the slot types, the budgets, and more.
+
+[**⬇️ Download the latest version**](../../releases/latest)
+
+</div>
+
+---
+
+## ✨ Features
+
+- **Every color, one click away:** buttons, pages, sidebar, charts, sites, slot types and budgets
+- **Live preview:** the page changes while you drag the sliders
+- **See what you're changing:** hover a color and it blinks on the page
+- **Light and dark mode:** a separate set of colors for each
+- **Several themes:** create, duplicate, rename and switch in a click
+- **Share your theme:** export it as text and send it to a friend
+- **Readability check:** a warning when a text color becomes hard to read
+- **Undo:** `Ctrl+Z` brings back the previous color
+- **Synced:** your themes follow your Firefox account
+- **Automatic updates:** new versions install by themselves
+
+## 📦 Install
+
+1. Download the `.xpi` file from the [latest release](../../releases/latest).
+2. In Firefox, open `about:addons`.
+3. Click ⚙️ → **Install Add-on From File…** and pick the file.
+
+That's it: the extension will keep itself up to date.
+
+## 🖌️ Usage
+
+Open ClockiShift, then click the extension's icon in the toolbar.
+
+| | |
 | --- | --- |
-| `colors.js` | Every color the popup offers: site variable, label, light and dark defaults, links, contrast pairs |
-| `palettes.js` | Tailwind's default shades, and how a family's 11 shades are rebuilt from one picked color |
-| `storage.js` | Themes and settings in `storage.sync` |
-| `content.js` | Applies the colors on ClockiShift, live preview, hover highlight, detection of new site colors |
-| `background.js` | Keyboard shortcut and toolbar badge |
-| `popup.*` | The popup |
+| Change a color | Click it, then use the sliders or type a hex code |
+| Find a color | Type in the search field (`Paris`, `budget`, `bordures`…) |
+| Go back | `Ctrl+Z`, or ↺ next to a color to restore the original |
+| Turn the colors on or off | The switch at the top, or `Alt+Shift+C` |
+| Share a theme | **Exporter**, then your friend uses **Importer** |
 
-## When the site's colors change
+A 🔗 next to a color means it follows another one until you change it.
+A ⚠ means its text may be hard to read on its background.
 
-The toolbar badge shows how many colors the site uses that the extension doesn't handle,
-and the popup lists their variable names.
+## 🔒 Privacy
 
-1. Add each new variable to `colors.js` (light default in `value`, dark default in `dark`).
-   A new Tailwind family (`--color-<family>-<shade>`) needs its shades in `palettes.js`
-   and a `palette-<family>` entry in `colors.js`.
-2. Raise `version` in `manifest.json`.
-3. Release (below).
+The extension collects nothing and sends nothing anywhere. Your colors stay in your browser
+(and in your Firefox account if you use Firefox Sync).
 
-## Install
+---
 
-Download the `.xpi` of the [latest release](../../releases/latest) and open it in Firefox
-(`about:addons` → ⚙️ → **Install Add-on From File…**). It then updates by itself.
-
-## Release
-
-1. Raise `version` in `manifest.json` and commit.
-2. Tag that version and push the tag:
-
-   ```bash
-   git tag v1.4.1
-   git push origin main v1.4.1
-   ```
-
-The **Release** workflow then:
-
-- checks that the tag matches the manifest version,
-- adds the `update_url` (`https://<owner>.github.io/<repo>/updates.json`) to the manifest,
-- signs the extension with Mozilla (unlisted),
-- publishes the signed `.xpi` as a GitHub release,
-- publishes `updates.json` on GitHub Pages, pointing to that release.
-
-Firefox checks `updates.json` about once a day; `about:addons` → ⚙️ → **Check for Updates** forces it.
-
-A version Mozilla has signed can't be signed again: if the workflow fails after signing,
-raise the version and tag again.
-
-### Secrets
-
-The Mozilla API keys are only in the repository secrets `AMO_API_KEY` and `AMO_API_SECRET`
-(Settings → Secrets and variables → Actions). They are never in the code.
-To sign locally instead, put them in environment variables, never in a file of this folder.
-
-## Keyboard shortcut
-
-`Alt+Shift+C` turns the custom colors on and off. It can be changed in
-`about:addons` → ⚙️ → **Manage Extension Shortcuts**.
+<div align="center">
+<sub>Requires Firefox 115 or later.</sub>
+</div>
