@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title-row">
+        <h1>Couleurs de ClockiShift</h1>
+        <label
+          class="switch"
+          id="switch"
+          title="Activer ou désactiver les couleurs personnalisées"
+        >
+          <input
+            type="checkbox"
+            id="enabled"
+            role="switch"
+            aria-label="Couleurs personnalisées"
+          />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="theme-row">
+        <select id="theme-select" aria-label="Thème"></select>
+        <input
+          type="text"
+          id="theme-name"
+          maxlength="40"
+          aria-label="Nom du thème"
+          hidden
+        />
+        <button type="button" class="icon-button" id="theme-rename" title="Renommer le thème" aria-label="Renommer le thème">✎</button>
+        <button type="button" class="icon-button" id="theme-duplicate" title="Dupliquer le thème" aria-label="Dupliquer le thème">⧉</button>
+        <button type="button" class="icon-button" id="theme-delete" title="Supprimer le thème" aria-label="Supprimer le thème">🗑</button>
+      </div>
+
+      <div class="mode-row" role="group" aria-label="Mode du site">
+        <button type="button" class="mode" data-mode="light">☀️ Clair</button>
+        <button type="button" class="mode" data-mode="dark">🌙 Sombre</button>
+      </div>
+
+      <!-- Miniature of the site, drawn with the colors being edited -->
+      <div class="preview" id="preview" aria-hidden="true">
+        <div class="preview-sidebar">
+          <span class="preview-nav preview-nav-active"></span>
+          <span class="preview-nav"></span>
+          <span class="preview-nav"></span>
+        </div>
+        <div class="preview-page">
+          <span class="preview-title"></span>
+          <div class="preview-card">
+            <span class="preview-line"></span>
+            <span class="preview-line preview-line-muted"></span>
+            <span class="preview-button"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice" id="unknown" hidden>
+      <p id="unknown-text"></p>
+      <ul id="unknown-list"></ul>
+      <button type="button" id="unknown-dismiss">Masquer</button>
+    </div>
+
+    <div class="search-row">
+      <input
+        type="search"
+        id="search"
+        placeholder="Rechercher une couleur…"
+        aria-label="Rechercher une couleur"
+      />
+    </div>
+
+    <main id="groups"></main>
+
+    <footer>
+      <div class="footer-row">
+        <button type="button" id="undo" title="Annuler (Ctrl+Z)">↶ Annuler</button>
+        <button type="button" id="export">Exporter</button>
+        <button type="button" id="import">Importer</button>
+      </div>
+      <div class="transfer" id="transfer" hidden>
+        <p id="transfer-text"></p>
+        <textarea id="transfer-data" rows="5" spellcheck="false"></textarea>
+        <p class="error" id="transfer-error" hidden></p>
+        <button type="button" id="import-confirm">Importer comme nouveau thème</button>
+      </div>
+      <p class="error" id="status" hidden></p>
+      <button type="button" id="reset-all">Tout réinitialiser</button>
+    </footer>
+
+    <script src="palettes.js"></script>
+    <script src="colors.js"></script>
+    <script src="storage.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+# Signed packages and builds: published as GitHub releases, not committed
+web-ext-artifacts/
+dist/
+*.xpi
+*.zip
+
+# Local state of web-ext sign
+.amo-upload-uuid
+
+# Keys and local settings: never committed
+.env
+.env.*
+*.pem
+*.key
+
+node_modules/
+.DS_Store
+Thumbs.db

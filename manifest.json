@@ -1,0 +1,59 @@
+{
+  "manifest_version": 2,
+  "name": "ClockiShift Colors",
+  "version": "1.4.0",
+  "description": "Personnalise les couleurs de ClockiShift.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "clockishift-colors@dodie.dev",
+      "strict_min_version": "115.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "browser_action": {
+    "default_title": "Couleurs de ClockiShift",
+    "default_popup": "popup.html",
+    "default_icon": "icon.svg"
+  },
+  "background": {
+    "scripts": [
+      "colors.js",
+      "storage.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "palettes.js",
+        "colors.js",
+        "storage.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "commands": {
+    "toggle-colors": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Activer ou désactiver les couleurs personnalisées"
+    }
+  }
+}

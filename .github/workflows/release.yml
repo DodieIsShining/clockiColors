@@ -1,0 +1,96 @@
+# Pushing a tag like v1.4.0 signs that version with Mozilla, publishes it as a
+# GitHub release and updates the file Firefox checks for updates (on GitHub Pages).
+# The Mozilla API keys come from the repository secrets AMO_API_KEY and AMO_API_SECRET.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check that the tag matches the manifest version
+        run: |
+          version=$(jq -r .version manifest.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in manifest.json"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Point the extension to its update file
+        run: |
+          owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          url="https://$owner.github.io/${GITHUB_REPOSITORY#*/}/updates.json"
+          jq --arg url "$url" '.browser_specific_settings.gecko.update_url = $url' manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
+          echo "Update URL: $url"
+
+      - name: Lint
+        run: npx --yes web-ext@8 lint --self-hosted
+
+      - name: Sign with Mozilla
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::error::Add the AMO_API_KEY and AMO_API_SECRET repository secrets"
+            exit 1
+          fi
+          npx --yes web-ext@8 sign --channel=unlisted --artifacts-dir=dist
+          mv dist/*.xpi "dist/clockishift_colors-$VERSION.xpi"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/clockishift_colors-$VERSION.xpi" \
+            --title "$VERSION" --generate-notes
+
+      - name: Build the update file
+        run: |
+          id=$(jq -r .browser_specific_settings.gecko.id manifest.json)
+          link="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/clockishift_colors-$VERSION.xpi"
+          latest="https://github.com/$GITHUB_REPOSITORY/releases/latest"
+          mkdir site
+          jq -n --arg id "$id" --arg version "$VERSION" --arg link "$link" \
+            '{addons: {($id): {updates: [{version: $version, update_link: $link}]}}}' > site/updates.json
+          printf '<!doctype html><meta http-equiv="refresh" content="0; url=%s"><a href="%s">Dernière version</a>\n' \
+            "$latest" "$latest" > site/index.html
+          cat site/updates.json
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: sign
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
